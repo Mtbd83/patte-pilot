@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { createReport } from "@/server/actions/sterilization-reports";
+import { compressImage } from "@/lib/compress-image";
 import type { AnimalSex, SterilizationNeed, ReportFinderStatus } from "@/db/schema";
 import { SEX_LABELS } from "@/lib/animal-labels";
 import { STERILIZATION_NEED_LABELS, REPORT_FINDER_STATUS_LABELS } from "@/lib/report-labels";
@@ -63,7 +64,7 @@ export function ReportCreateDialog({
       if (description) formData.set("description", description);
       if (contact) formData.set("contact", contact);
       formData.set("honeypot", honeypot);
-      formData.set("file", file);
+      formData.set("file", await compressImage(file));
 
       await createReport(formData);
       toast.success("Signalement envoyé — merci !");

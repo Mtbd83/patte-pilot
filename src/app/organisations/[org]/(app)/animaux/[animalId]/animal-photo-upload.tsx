@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImagePlus } from "lucide-react";
 import { uploadAnimalPhoto } from "@/server/actions/animals";
+import { compressImage } from "@/lib/compress-image";
 import { Button } from "@/components/ui/button";
 
 export function AnimalPhotoUpload({
@@ -28,7 +29,7 @@ export function AnimalPhotoUpload({
       const formData = new FormData();
       formData.set("organizationId", organizationId);
       formData.set("animalId", animalId);
-      formData.set("file", file);
+      formData.set("file", await compressImage(file));
       await uploadAnimalPhoto(formData);
       toast.success("Photo mise à jour");
       router.refresh();

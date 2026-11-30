@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImagePlus, Plus } from "lucide-react";
 import { createAnimal, uploadAnimalPhoto } from "@/server/actions/animals";
+import { compressImage } from "@/lib/compress-image";
 import { statusRequiresFosterFamily } from "@/lib/animal-status";
 import { SPECIES_LABELS, SEX_LABELS, STATUS_LABELS } from "@/lib/animal-labels";
 import type { AnimalSex, AnimalSpecies, AnimalStatus } from "@/db/schema";
@@ -196,7 +197,7 @@ export function CreateAnimalDialog({
           const formData = new FormData();
           formData.set("organizationId", organizationId);
           formData.set("animalId", animal.id);
-          formData.set("file", photoFile);
+          formData.set("file", await compressImage(photoFile));
           await uploadAnimalPhoto(formData);
         } catch (photoErr) {
           toast.error(

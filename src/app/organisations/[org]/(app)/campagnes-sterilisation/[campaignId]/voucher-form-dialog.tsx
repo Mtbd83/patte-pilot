@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { createSterilizationVoucher, updateSterilizationVoucher } from "@/server/actions/sterilization-campaigns";
+import { compressImage } from "@/lib/compress-image";
 import type { SterilizationVoucher } from "@/db/schema";
 import { VOUCHER_SEX_LABELS } from "@/lib/sterilization-labels";
 import { Button } from "@/components/ui/button";
@@ -53,7 +54,8 @@ export function VoucherFormDialog({
       formData.set("sex", sex);
       formData.set("comment", comment);
       const file = fileInputRef.current?.files?.[0];
-      if (file) formData.set("file", file);
+      // Higher resolution than other photos: the voucher's text must stay legible.
+      if (file) formData.set("file", await compressImage(file, { maxDimension: 2000 }));
 
       if (isEdit) {
         formData.set("voucherId", voucher!.id);

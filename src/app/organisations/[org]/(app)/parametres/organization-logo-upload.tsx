@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImagePlus } from "lucide-react";
 import { uploadOrganizationLogo } from "@/server/actions/organizations";
+import { compressImage } from "@/lib/compress-image";
 import { Button } from "@/components/ui/button";
 
 export function OrganizationLogoUpload({
@@ -25,7 +26,9 @@ export function OrganizationLogoUpload({
     try {
       const formData = new FormData();
       formData.set("organizationId", organizationId);
-      formData.set("file", file);
+      // Logos are shown small (sidebar, PDFs) — 512px is plenty; PNG kept
+      // as PNG so a transparent background stays transparent.
+      formData.set("file", await compressImage(file, { maxDimension: 512, keepTransparency: true }));
       await uploadOrganizationLogo(formData);
       toast.success("Logo mis à jour");
       router.refresh();
